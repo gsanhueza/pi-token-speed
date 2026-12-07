@@ -2,6 +2,8 @@
 
 A [Pi Coding Agent](https://pi.dev/) extension that displays real-time **tokens-per-second (TPS)** performance metrics in the status bar while the AI is streaming responses.
 
+> **Note:** This extension does not load anymore on `omp` (oh-my-pi), as `omp` v19.2+ [blocks `@earendil-works/pi-tui`](https://github.com/can1357/oh-my-pi/blob/main/docs/extensions.md#migrating-from-pi-tui). See [#24](https://github.com/gsanhueza/pi-token-speed/issues/24#issuecomment-7500683987) for a workaround.
+
 ## Features
 
 - **Real-time TPS tracking** — measures token throughput as the assistant generates text and thinking content
@@ -24,13 +26,13 @@ A [Pi Coding Agent](https://pi.dev/) extension that displays real-time **tokens-
 
 ## Installation
 
-This package is a Pi extension. Install it with
+This package is a Pi extension. Install the release version with
 
 ```bash
 npm install pi-token-speed
 ```
 
-or
+or the development version with
 
 ```bash
 pi install https://github.com/gsanhueza/pi-token-speed

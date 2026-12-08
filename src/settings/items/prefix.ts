@@ -64,10 +64,7 @@ export class PrefixSettingsItem extends ScalarSettingsItem<string> {
       };
     }
     const normalized = value === "(empty)" ? "" : value;
-    if (normalized === "" || normalized === this.options.default) {
-      return { valid: true, corrected: normalized };
-    }
-    // Accept any non-empty string as a valid custom prefix
+    // Accept any string as a valid custom prefix ("" hides the label)
     return { valid: true, corrected: normalized };
   }
 }

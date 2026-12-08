@@ -169,8 +169,11 @@ export class SettingsStorage {
 }
 
 /**
- * Shallow-merges two partial configs, merging the nested `thresholds`
- * and `colors` groups per-tier so partials never wipe sibling tiers.
+ * Shallow-merges two partial configs, merging the nested `thresholds`,
+ * `colors`, and `displayColors` groups per-tier so partials never wipe
+ * sibling tiers.
+ *
+ * `providerOverrides` is replace-only — it never merges per-provider.
  *
  * @internal Used internally by `SettingsStorage` and `Settings`.
  */

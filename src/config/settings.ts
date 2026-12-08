@@ -159,6 +159,10 @@ class Settings implements SettingsProvider {
   /**
    * Writes a partial TokenSpeedConfig and updates the cache.
    *
+   * The partial is merged unvalidated — callers must validate via a
+   * `SettingsItem.setConfig` first. `providerOverrides` is replace-only:
+   * pass the complete map, not a delta.
+   *
    * @param partial The partial config to merge and persist.
    */
   async setConfig(partial: PartialConfig): Promise<void> {

@@ -8,10 +8,10 @@ import type {
   TokenSpeedConfig,
 } from "../config/types";
 import { DISPLAY_COLOR_LABELS } from "../settings/items/display-colors/color";
-import { isValidHex } from "../settings/items/tiers/validation";
+import { isColorValue, isValidHex } from "../settings/items/tiers/validation";
 import { TIERS } from "../settings/options";
-import { truecolor } from "./ansi";
-import { HexColorInput } from "./color-input";
+import { paint } from "./ansi";
+import { ColorInput } from "./color-input";
 import { InputDialog } from "./dialog/input-dialog";
 import { BASE } from "./editor/utils";
 
@@ -45,7 +45,7 @@ export class TierSubmenuBuilder {
       const hex = this.resolveColor(tier.key);
       return {
         id: `colors.${tier.key}`,
-        label: `${truecolor(this.placeholder, hex)} ${tier.label}`,
+        label: `${paint(this.placeholder, hex, this.theme)} ${tier.label}`,
         description: this.colorDescription(tier, hex),
         currentValue: this.colorCurrentValue(tier, hex),
         // Read the value fresh each time the submenu opens so that
@@ -53,12 +53,13 @@ export class TierSubmenuBuilder {
         submenu: InputDialog.inputSubmenu(this.theme, this.tui, {
           title: `${tier.label} color`,
           message: this.colorMessage(tier, hex),
-          placeholder: "#RRGGBB",
+          placeholder: "#RRGGBB or theme color name",
           initialValue: this.colorInitialValue(tier, hex),
-          // Live hex preview while typing (see PLAN_COLORS.md).
-          createInput: () => new HexColorInput(),
+          // Live color preview while typing (hex or theme name).
+          createInput: () => new ColorInput({ theme: this.theme }),
           // Normalize on commit: hex is stored lower-cased regardless
-          // of how the user typed it (isValidHex accepts both cases).
+          // of how the user typed it (isValidHex accepts both cases);
+          // theme names are camelCase and stored as typed.
           validate: (raw) => this.validateColor(raw),
         }),
       };
@@ -101,15 +102,15 @@ export class TierSubmenuBuilder {
       const hex = this.resolveDisplayColor(key);
       return {
         id: `displayColors.${key}`,
-        label: `${truecolor(this.placeholder, hex)} ${DISPLAY_COLOR_LABELS[key]}`,
+        label: `${paint(this.placeholder, hex, this.theme)} ${DISPLAY_COLOR_LABELS[key]}`,
         description: this.displayColorDescription(key, hex),
         currentValue: this.displayColorCurrentValue(key, hex),
         submenu: InputDialog.inputSubmenu(this.theme, this.tui, {
           title: `${DISPLAY_COLOR_LABELS[key]} display color`,
           message: this.displayColorMessage(key, hex),
-          placeholder: "#RRGGBB",
+          placeholder: "#RRGGBB or theme color name",
           initialValue: this.displayColorInitialValue(key, hex),
-          createInput: () => new HexColorInput(),
+          createInput: () => new ColorInput({ theme: this.theme }),
           validate: (raw) => this.validateDisplayColor(raw),
         }),
       };
@@ -217,7 +218,7 @@ export class TierSubmenuBuilder {
    * @returns The description text.
    */
   protected colorDescription(tier: TierInfo, _hex: string): string {
-    return `Hex color for the ${tier.label.toLowerCase()} tier`;
+    return `Color (hex #RRGGBB or theme name) for the ${tier.label.toLowerCase()} tier`;
   }
 
   /**
@@ -250,7 +251,7 @@ export class TierSubmenuBuilder {
    * @returns The message text.
    */
   protected colorMessage(tier: TierInfo, _hex: string): string {
-    return `Hex color for the ${tier.label.toLowerCase()} tier`;
+    return `Color (hex #RRGGBB or theme name) for the ${tier.label.toLowerCase()} tier`;
   }
 
   /**
@@ -260,7 +261,8 @@ export class TierSubmenuBuilder {
    * @returns The normalized value, or null when invalid.
    */
   protected validateColor(raw: string): string | null {
-    return isValidHex(raw) ? raw.toLowerCase() : null;
+    if (!isColorValue(raw)) return null;
+    return isValidHex(raw) ? raw.toLowerCase() : raw;
   }
 
   /**
@@ -274,7 +276,7 @@ export class TierSubmenuBuilder {
     key: DisplayColorKey,
     _hex: string,
   ): string {
-    return `Hex color for the ${key} part of the status bar suffix`;
+    return `Color (hex #RRGGBB or theme name) for the ${key} part of the status bar suffix`;
   }
 
   /**
@@ -313,7 +315,7 @@ export class TierSubmenuBuilder {
    * @returns The message text.
    */
   protected displayColorMessage(key: DisplayColorKey, _hex: string): string {
-    return `Hex color for the ${key} part of the status bar suffix`;
+    return `Color (hex #RRGGBB or theme name) for the ${key} part of the status bar suffix`;
   }
 
   /**
@@ -323,7 +325,8 @@ export class TierSubmenuBuilder {
    * @returns The normalized value, or null when invalid.
    */
   protected validateDisplayColor(raw: string): string | null {
-    return isValidHex(raw) ? raw.toLowerCase() : null;
+    if (!isColorValue(raw)) return null;
+    return isValidHex(raw) ? raw.toLowerCase() : raw;
   }
 }
 
@@ -390,7 +393,7 @@ export class OverrideTierSubmenuBuilder extends TierSubmenuBuilder {
   }
 
   protected override colorDescription(tier: TierInfo, _hex: string): string {
-    return `Hex color override for the ${tier.label.toLowerCase()} tier (Base: ${this.base.colors[tier.key]})`;
+    return `Color (hex #RRGGBB or theme name) override for the ${tier.label.toLowerCase()} tier (Base: ${this.base.colors[tier.key]})`;
   }
 
   /** `(base)` marker when the tier is not overridden. */
@@ -404,7 +407,7 @@ export class OverrideTierSubmenuBuilder extends TierSubmenuBuilder {
   }
 
   protected override colorMessage(tier: TierInfo, _hex: string): string {
-    return `Hex color for the ${tier.label.toLowerCase()} tier (empty = reset to base: ${this.base.colors[tier.key]})`;
+    return `Color (hex #RRGGBB or theme name) for the ${tier.label.toLowerCase()} tier (empty = reset to base: ${this.base.colors[tier.key]})`;
   }
 
   /** Accepts an empty input as "reset to base". */
@@ -422,7 +425,7 @@ export class OverrideTierSubmenuBuilder extends TierSubmenuBuilder {
     key: DisplayColorKey,
     _hex: string,
   ): string {
-    return `Hex color override for the ${key} part (Base: ${this.base.displayColors[key] || "(none)"})`;
+    return `Color (hex #RRGGBB or theme name) override for the ${key} part (Base: ${this.base.displayColors[key] || "(none)"})`;
   }
 
   /** `(base)` marker when the key is not overridden. */
@@ -445,7 +448,7 @@ export class OverrideTierSubmenuBuilder extends TierSubmenuBuilder {
     key: DisplayColorKey,
     _hex: string,
   ): string {
-    return `Hex color for the ${key} part (empty = reset to base: ${this.base.displayColors[key] || "(none)"})`;
+    return `Color (hex #RRGGBB or theme name) for the ${key} part (empty = reset to base: ${this.base.displayColors[key] || "(none)"})`;
   }
 
   /** Accepts an empty input as "reset to base". */

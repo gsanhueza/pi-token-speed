@@ -4,21 +4,29 @@ import type {
   SettingsProvider,
   TierName,
 } from "../../config/types";
+import type { Theme } from "@earendil-works/pi-coding-agent";
 import { SETTINGS_ITEMS } from "../../settings/defaults";
 import { TIERS } from "../../settings/options";
 import { getGroupPrefix, isScalarField } from "../../settings/utils";
-import { truecolor } from "../ansi";
+import { paint } from "../ansi";
 
 /** Label shown for fields not set in the override block. */
 export const BASE = "(base)";
 
 /**
  * Computes the currentValue shown for a block field row.
+ *
+ * @param id The field or group id.
+ * @param block The override block (or `{}` for base-only reads).
+ * @param settings The settings provider (for base config reads).
+ * @param theme The active theme, when available (paints theme color names).
+ * @returns The display string.
  */
 export function fieldValue(
   id: string,
   block: ProviderOverride,
   settings: SettingsProvider,
+  theme?: Theme,
 ): string {
   // Group ids ("thresholds", "colors", "displayColors") are registered in
   // SETTINGS_ITEMS as group entries whose format() is undefined; resolve
@@ -47,7 +55,7 @@ export function fieldValue(
       if (suffix === "") {
         const base = settings.getConfig();
         return TIERS.map((t) =>
-          truecolor("■", block.colors?.[t.key] ?? base.colors[t.key]),
+          paint("■", block.colors?.[t.key] ?? base.colors[t.key], theme),
         ).join(" ");
       }
       {
@@ -59,9 +67,10 @@ export function fieldValue(
         const base = settings.getConfig();
         return (["count", "elapsed", "ttft"] as DisplayColorKey[])
           .map((key) =>
-            truecolor(
+            paint(
               "■",
               block.displayColors?.[key] ?? base.displayColors[key],
+              theme,
             ),
           )
           .join(" ");

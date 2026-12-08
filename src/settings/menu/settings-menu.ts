@@ -12,7 +12,7 @@ import type {
   Thresholds,
   TokenSpeedConfig,
 } from "../../config/types";
-import { truecolor } from "../../ui/ansi";
+import { paint } from "../../ui/ansi";
 import { TierSubmenuBuilder } from "../../ui/color-picker";
 import {
   DISPLAY_COLOR_SETTINGS_ITEMS,
@@ -41,6 +41,8 @@ export interface SettingsMenuOptions {
  */
 export class SettingsMenu extends AbstractSettingsMenu {
   private refresher: SettingsListRefresher;
+
+  private theme?: Theme;
 
   constructor(private readonly opts: SettingsMenuOptions) {
     super();
@@ -78,6 +80,8 @@ export class SettingsMenu extends AbstractSettingsMenu {
     _keybindings: KeybindingsManager,
     done: (value?: string) => void,
   ): SettingsList {
+    this.theme = theme;
+    this.refresher.theme = theme;
     const config = this.opts.config;
     const items = this.buildSettingsItems(config, theme, tui);
     this.settingsList = this.createMainSettingsList(
@@ -227,7 +231,7 @@ export class SettingsMenu extends AbstractSettingsMenu {
     const colorsItem = SETTINGS_ITEMS["colors"];
     if (colorsItem) {
       const colorsDisplay = Object.values(config.colors)
-        .map((h) => truecolor("■", h))
+        .map((h) => paint("■", h, theme))
         .join(" ");
       items.push({
         id: "colors",
@@ -256,7 +260,7 @@ export class SettingsMenu extends AbstractSettingsMenu {
     if (displayColorsItem) {
       const dc = config.displayColors;
       const displayColorsDisplay = (["count", "elapsed", "ttft"] as const)
-        .map((key) => truecolor("■", dc[key]))
+        .map((key) => paint("■", dc[key], theme))
         .join(" ");
       items.push({
         id: "displayColors",
@@ -312,7 +316,9 @@ export class SettingsMenu extends AbstractSettingsMenu {
     if (this.settingsList) {
       this.settingsList.updateValue(
         "colors",
-        TIERS.map(({ key }) => truecolor("■", config.colors[key])).join(" "),
+        TIERS.map(({ key }) => paint("■", config.colors[key], this.theme)).join(
+          " ",
+        ),
       );
       this.settingsList.invalidate();
     }
@@ -332,7 +338,7 @@ export class SettingsMenu extends AbstractSettingsMenu {
       this.settingsList.updateValue(
         "displayColors",
         (["count", "elapsed", "ttft"] as const)
-          .map((key) => truecolor("■", dc[key]))
+          .map((key) => paint("■", dc[key], this.theme))
           .join(" "),
       );
       this.settingsList.invalidate();

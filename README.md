@@ -132,10 +132,10 @@ Invalid configuration values are automatically corrected to their defaults. A wa
 | `thresholds.medium`  | number                         | `15`        | TPS above this is "medium"                                                                                               |
 | `thresholds.fast`    | number                         | `30`        | TPS above this is "fast"                                                                                                 |
 | `thresholds.blazing` | number                         | `45`        | TPS above this is "blazing"                                                                                              |
-| `colors.slow`        | string                         | `"#ff4444"` | Color for slow tier                                                                                                      |
-| `colors.medium`      | string                         | `"#ffaa00"` | Color for medium tier                                                                                                    |
-| `colors.fast`        | string                         | `"#00ff88"` | Color for fast tier                                                                                                      |
-| `colors.blazing`     | string                         | `"#44ddff"` | Color for blazing tier                                                                                                   |
+| `colors.slow`        | color (hex or theme name)      | `"#ff4444"` | Color for slow tier                                                                                                      |
+| `colors.medium`      | color (hex or theme name)      | `"#ffaa00"` | Color for medium tier                                                                                                    |
+| `colors.fast`        | color (hex or theme name)      | `"#00ff88"` | Color for fast tier                                                                                                      |
+| `colors.blazing`     | color (hex or theme name)      | `"#44ddff"` | Color for blazing tier                                                                                                   |
 | `slidingWindow`      | number                         | `1000`      | Sliding window duration in ms                                                                                            |
 | `display`            | `tps`, `ttft`, `stats`, `full` | `tps`       | Display mode (see [Display Modes](#display-modes))                                                                       |
 | `useProviderTokens`  | boolean                        | `false`     | Opt-in: use provider-reported count instead of the extension one                                                         |
@@ -242,9 +242,9 @@ This is also configurable via the `/tps` interactive menu.
 
 ### Color Customization
 
-The four TPS tier colors can be customized via the `/tps` interactive menu by selecting **Colors**. Each tier opens a hex color input where you can enter a custom `#RRGGBB` value.
+The four TPS tier colors can be customized via the `/tps` interactive menu by selecting **Colors**. Each tier opens a color input where you can enter a custom `#RRGGBB` hex value or a Pi theme color name (e.g. `success`).
 
-As you type, the input live-previews the color: once the value forms a complete valid hex string, the text is rendered in that color (and reverts if you delete characters).
+As you type, the input live-previews the color: once the value forms a complete valid hex string or theme color name, the text is rendered in that color (and reverts if you delete characters).
 
 Alternatively, you can set colors directly in `~/.pi/agent/settings.json`:
 
@@ -263,7 +263,7 @@ Alternatively, you can set colors directly in `~/.pi/agent/settings.json`:
 
 #### Theme Colors
 
-Instead of hex values, `colors` and `displayColors` also accept Pi theme color names (e.g. `"success"`, `"accent"`, `"warning"`, `"error"`, `"muted"`, `"dim"`, `"text"`). Theme colors are resolved against the active theme at render time, so they adapt automatically when you switch themes or light/dark mode:
+Instead of hex values, `colors` and `displayColors` also accept Pi theme color names (e.g. `"success"`, `"accent"`, `"warning"`, `"error"`, `"muted"`, `"dim"`, `"text"`) — both in `settings.json` and in the `/tps` interactive picker. Theme colors are resolved against the active theme at render time, so they adapt automatically when you switch themes or light/dark mode:
 
 ```json
 {
@@ -278,11 +278,11 @@ Instead of hex values, `colors` and `displayColors` also accept Pi theme color n
 }
 ```
 
-Note: the interactive `/tps` color picker only accepts hex values — to use theme color names, set them directly in `settings.json`. An unrecognized value (neither hex nor a theme color name) is reported as a warning at session start and falls back to the default color.
+An unrecognized value (neither hex nor a theme color name) is reported as a warning at session start and falls back to the default color.
 
 ### Display Color Customization
 
-When using a display mode different than `tps`, the suffix parts (count, elapsed time, and TTFT) can be colorized independently via the `/tps` interactive menu by selecting **Display colors**. Each part opens a hex color input where you can enter a custom `#RRGGBB` value. By default, these parts remain uncolored (opt-in feature).
+When using a display mode different than `tps`, the suffix parts (count, elapsed time, and TTFT) can be colorized independently via the `/tps` interactive menu by selecting **Display colors**. Each part opens a color input where you can enter a custom `#RRGGBB` hex value or a theme color name. By default, these parts remain uncolored (opt-in feature).
 
 Alternatively, you can set display colors directly in `~/.pi/agent/settings.json`:
 

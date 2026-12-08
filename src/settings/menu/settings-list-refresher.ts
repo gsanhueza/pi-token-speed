@@ -1,6 +1,7 @@
+import type { Theme } from "@earendil-works/pi-coding-agent";
 import type { SettingItem } from "@earendil-works/pi-tui";
 import type { Colors, DisplayColors, Thresholds } from "../../config/types";
-import { truecolor } from "../../ui/ansi";
+import { paint } from "../../ui/ansi";
 import { DISPLAY_COLOR_LABELS } from "../items/display-colors/color";
 import { TIERS } from "../options";
 import type { AbstractSettingsMenu } from "./abstract-settings-menu";
@@ -23,6 +24,9 @@ export interface ValueSource {
  * `AbstractSettingsMenu` subclass.
  */
 export class SettingsListRefresher {
+  /** Active theme for painting theme color names (set by the menu on create). */
+  theme?: Theme;
+
   constructor(
     private readonly source: ValueSource,
     private readonly menu: AbstractSettingsMenu,
@@ -74,7 +78,7 @@ export class SettingsListRefresher {
           (i) => i.id === `colors.${key}`,
         );
         if (item) {
-          item.label = `${truecolor("■", colors[key])} ${label}`;
+          item.label = `${paint("■", colors[key], this.theme)} ${label}`;
         }
       }
     }
@@ -90,7 +94,7 @@ export class SettingsListRefresher {
             (i: SettingItem) => i.id === `colors.${key}`,
           );
           if (item) {
-            item.label = `${truecolor("■", colors[key])} ${label}`;
+            item.label = `${paint("■", colors[key], this.theme)} ${label}`;
           }
         }
       }
@@ -113,7 +117,7 @@ export class SettingsListRefresher {
           (i) => i.id === `displayColors.${key}`,
         );
         if (item) {
-          item.label = `${truecolor("■", displayColors[key])} ${
+          item.label = `${paint("■", displayColors[key], this.theme)} ${
             DISPLAY_COLOR_LABELS[key]
           }`;
           item.currentValue = displayColors[key] || "(none)";
@@ -135,7 +139,7 @@ export class SettingsListRefresher {
             (i: SettingItem) => i.id === `displayColors.${key}`,
           );
           if (item) {
-            item.label = `${truecolor("■", displayColors[key])} ${
+            item.label = `${paint("■", displayColors[key], this.theme)} ${
               DISPLAY_COLOR_LABELS[key]
             }`;
             item.currentValue = displayColors[key] || "(none)";

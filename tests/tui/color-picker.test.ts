@@ -133,6 +133,17 @@ describe("TierSubmenuBuilder validation", () => {
     it("rejects too-long hex", () => {
       expect(builder.testValidateColor("#aabbccdd")).toBeNull();
     });
+
+    it("accepts a theme color name as-is", () => {
+      expect(builder.testValidateColor("success")).toBe("success");
+      expect(builder.testValidateColor("borderAccent")).toBe("borderAccent");
+    });
+
+    it("rejects unknown names", () => {
+      expect(builder.testValidateColor("Success")).toBeNull();
+      expect(builder.testValidateColor("bogus")).toBeNull();
+      expect(builder.testValidateColor("")).toBeNull();
+    });
   });
 
   // ── validateDisplayColor ──────────────────────────────────────────────
@@ -144,6 +155,14 @@ describe("TierSubmenuBuilder validation", () => {
 
     it("rejects invalid hex", () => {
       expect(builder.testValidateDisplayColor("nope")).toBeNull();
+    });
+
+    it("accepts a theme color name as-is", () => {
+      expect(builder.testValidateDisplayColor("warning")).toBe("warning");
+    });
+
+    it("rejects unknown names", () => {
+      expect(builder.testValidateDisplayColor("Warning")).toBeNull();
     });
   });
 

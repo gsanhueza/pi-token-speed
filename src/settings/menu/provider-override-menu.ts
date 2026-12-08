@@ -15,7 +15,7 @@ import type {
 } from "../../config/types";
 import { DISPLAY_COLOR_LABELS } from "../../settings/items/display-colors/color";
 import { isScalarField } from "../../settings/utils";
-import { truecolor } from "../../ui/ansi";
+import { paint } from "../../ui/ansi";
 import { OverrideTierSubmenuBuilder } from "../../ui/color-picker";
 import { computeNextBlock } from "../../ui/editor/block-updaters";
 import { BASE, fieldValue } from "../../ui/editor/utils";
@@ -52,6 +52,8 @@ export interface ProviderOverrideMenuOptions {
  */
 export class ProviderOverrideMenu extends AbstractSettingsMenu {
   private refresher: SettingsListRefresher;
+
+  private theme?: Theme;
 
   constructor(private readonly opts: ProviderOverrideMenuOptions) {
     super();
@@ -116,6 +118,8 @@ export class ProviderOverrideMenu extends AbstractSettingsMenu {
     _keybindings: KeybindingsManager,
     done: (value?: string) => void,
   ): SettingsList {
+    this.theme = theme;
+    this.refresher.theme = theme;
     const block = this.block();
     const items = this.buildItems(block, theme, tui);
     this.settingsList = this.createMainSettingsList(
@@ -242,7 +246,7 @@ export class ProviderOverrideMenu extends AbstractSettingsMenu {
       if (!isScalarField(item.id)) continue;
       this.settingsList.updateValue(
         item.id,
-        fieldValue(item.id, block, this.settings),
+        fieldValue(item.id, block, this.settings, this.theme),
       );
     }
   }
@@ -255,7 +259,7 @@ export class ProviderOverrideMenu extends AbstractSettingsMenu {
     const block = this.block();
     this.settingsList?.updateValue(
       "thresholds",
-      fieldValue("thresholds", block, this.settings),
+      fieldValue("thresholds", block, this.settings, this.theme),
     );
 
     this.refresher.refreshThresholds();
@@ -270,7 +274,7 @@ export class ProviderOverrideMenu extends AbstractSettingsMenu {
     const base = this.settings.getConfig();
     this.settingsList?.updateValue(
       "colors",
-      fieldValue("colors", block, this.settings),
+      fieldValue("colors", block, this.settings, this.theme),
     );
 
     // Update color submenu items (skip if threshold submenu is open)
@@ -281,7 +285,7 @@ export class ProviderOverrideMenu extends AbstractSettingsMenu {
         );
         if (item) {
           const hex = block.colors?.[key] ?? base.colors[key];
-          item.label = `${truecolor("■", hex)} ${label}`;
+          item.label = `${paint("■", hex, this.theme)} ${label}`;
           item.currentValue = block.colors?.[key] ?? BASE;
         }
       }
@@ -299,7 +303,7 @@ export class ProviderOverrideMenu extends AbstractSettingsMenu {
     const base = this.settings.getConfig();
     this.settingsList?.updateValue(
       "displayColors",
-      fieldValue("displayColors", block, this.settings),
+      fieldValue("displayColors", block, this.settings, this.theme),
     );
 
     // Update display color submenu items (skip if threshold/colors submenu is open)
@@ -314,7 +318,7 @@ export class ProviderOverrideMenu extends AbstractSettingsMenu {
         );
         if (item) {
           const hex = block.displayColors?.[key] ?? base.displayColors[key];
-          item.label = `${truecolor("■", hex)} ${DISPLAY_COLOR_LABELS[key]}`;
+          item.label = `${paint("■", hex, this.theme)} ${DISPLAY_COLOR_LABELS[key]}`;
           item.currentValue = block.displayColors?.[key] ?? BASE;
         }
       }
@@ -364,7 +368,12 @@ export class ProviderOverrideMenu extends AbstractSettingsMenu {
         label: thresholdsItem.label,
         description:
           "Customize TPS threshold overrides (slow, medium, fast, blazing)",
-        currentValue: fieldValue("thresholds", block, this.settings),
+        currentValue: fieldValue(
+          "thresholds",
+          block,
+          this.settings,
+          this.theme,
+        ),
         submenu: (
           _currentValue: string,
           submenuDone: (value?: string) => void,
@@ -390,7 +399,7 @@ export class ProviderOverrideMenu extends AbstractSettingsMenu {
         label: colorsItem.label,
         description:
           "Customize tier color overrides (slow, medium, fast, blazing)",
-        currentValue: fieldValue("colors", block, this.settings),
+        currentValue: fieldValue("colors", block, this.settings, this.theme),
         submenu: (
           _currentValue: string,
           submenuDone: (value?: string) => void,
@@ -415,7 +424,12 @@ export class ProviderOverrideMenu extends AbstractSettingsMenu {
         id: "displayColors",
         label: displayColorsItem.label,
         description: "Customize suffix color overrides (count, elapsed, ttft)",
-        currentValue: fieldValue("displayColors", block, this.settings),
+        currentValue: fieldValue(
+          "displayColors",
+          block,
+          this.settings,
+          this.theme,
+        ),
         submenu: (
           _currentValue: string,
           submenuDone: (value?: string) => void,

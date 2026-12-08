@@ -13,14 +13,11 @@ import type {
   SettingsProvider,
   Thresholds,
 } from "../../config/types";
-import { DISPLAY_COLOR_LABELS } from "../../settings/items/display-colors/color";
 import { isScalarField } from "../../settings/utils";
-import { paint } from "../../ui/ansi";
 import { OverrideTierSubmenuBuilder } from "../../ui/color-picker";
 import { computeNextBlock } from "../../ui/editor/block-updaters";
 import { BASE, fieldValue } from "../../ui/editor/utils";
 import { SETTINGS_ITEMS } from "../defaults";
-import { TIERS } from "../options";
 import { AbstractSettingsMenu } from "./abstract-settings-menu";
 import { SettingsListRefresher } from "./settings-list-refresher";
 
@@ -271,27 +268,20 @@ export class ProviderOverrideMenu extends AbstractSettingsMenu {
    */
   override refreshColorItems(): void {
     const block = this.block();
-    const base = this.settings.getConfig();
     this.settingsList?.updateValue(
       "colors",
       fieldValue("colors", block, this.settings, this.theme),
     );
 
     // Update color submenu items (skip if threshold submenu is open)
-    if (!this.thresholdSubmenuItems && this.colorSubmenuItems) {
-      for (const { key, label } of TIERS) {
-        const item = this.colorSubmenuItems.find(
-          (i) => i.id === `colors.${key}`,
-        );
-        if (item) {
-          const hex = block.colors?.[key] ?? base.colors[key];
-          item.label = `${paint("■", hex, this.theme)} ${label}`;
-          item.currentValue = block.colors?.[key] ?? BASE;
-        }
-      }
+    if (!this.thresholdSubmenuItems) {
+      this.refresher.refreshColors({
+        slow: block.colors?.slow ?? BASE,
+        medium: block.colors?.medium ?? BASE,
+        fast: block.colors?.fast ?? BASE,
+        blazing: block.colors?.blazing ?? BASE,
+      });
     }
-
-    this.refresher.refreshColors();
   }
 
   /**
@@ -300,31 +290,19 @@ export class ProviderOverrideMenu extends AbstractSettingsMenu {
    */
   override refreshDisplayColorItems(): void {
     const block = this.block();
-    const base = this.settings.getConfig();
     this.settingsList?.updateValue(
       "displayColors",
       fieldValue("displayColors", block, this.settings, this.theme),
     );
 
     // Update display color submenu items (skip if threshold/colors submenu is open)
-    if (
-      !this.thresholdSubmenuItems &&
-      !this.colorSubmenuItems &&
-      this.displayColorSubmenuItems
-    ) {
-      for (const key of ["count", "elapsed", "ttft"] as const) {
-        const item = this.displayColorSubmenuItems.find(
-          (i) => i.id === `displayColors.${key}`,
-        );
-        if (item) {
-          const hex = block.displayColors?.[key] ?? base.displayColors[key];
-          item.label = `${paint("■", hex, this.theme)} ${DISPLAY_COLOR_LABELS[key]}`;
-          item.currentValue = block.displayColors?.[key] ?? BASE;
-        }
-      }
+    if (!this.thresholdSubmenuItems && !this.colorSubmenuItems) {
+      this.refresher.refreshDisplayColors({
+        count: block.displayColors?.count ?? BASE,
+        elapsed: block.displayColors?.elapsed ?? BASE,
+        ttft: block.displayColors?.ttft ?? BASE,
+      });
     }
-
-    this.refresher.refreshDisplayColors();
   }
 
   // ── Item building ─────────────────────────────────────────────────────

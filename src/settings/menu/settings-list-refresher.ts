@@ -1,6 +1,12 @@
 import type { Theme } from "@earendil-works/pi-coding-agent";
 import type { SettingItem } from "@earendil-works/pi-tui";
-import type { Colors, DisplayColors, Thresholds } from "../../config/types";
+import type {
+  Colors,
+  DisplayColorKey,
+  DisplayColors,
+  Thresholds,
+  TierName,
+} from "../../config/types";
 import { paint } from "../../ui/ansi";
 import { DISPLAY_COLOR_LABELS } from "../items/display-colors/color";
 import { TIERS } from "../options";
@@ -68,8 +74,12 @@ export class SettingsListRefresher {
    * and the active submenu (if colors is open).
    *
    * Does NOT update the group row — callers should update that themselves.
+   *
+   * @param currentValues Optional per-tier override for the displayed
+   *   `currentValue` (the label always shows the effective color). Used by
+   *   the provider override menu to display `(base)` for non-overridden tiers.
    */
-  refreshColors(): void {
+  refreshColors(currentValues?: Partial<Record<TierName, string>>): void {
     const colors = this.source.getColors();
 
     if (this.menu.colorSubmenuItems) {
@@ -79,16 +89,20 @@ export class SettingsListRefresher {
         );
         if (item) {
           item.label = `${paint("■", colors[key], this.theme)} ${label}`;
+          item.currentValue = currentValues?.[key] ?? colors[key];
         }
       }
     }
 
     if (this.menu.activeSubmenuList) {
+      const internalItems = (
+        this.menu.activeSubmenuList as unknown as { items: SettingItem[] }
+      ).items;
       for (const { key, label } of TIERS) {
-        this.menu.activeSubmenuList.updateValue(`colors.${key}`, colors[key]);
-        const internalItems = (
-          this.menu.activeSubmenuList as unknown as { items: SettingItem[] }
-        ).items;
+        this.menu.activeSubmenuList.updateValue(
+          `colors.${key}`,
+          currentValues?.[key] ?? colors[key],
+        );
         if (internalItems) {
           const item = internalItems.find(
             (i: SettingItem) => i.id === `colors.${key}`,
@@ -107,8 +121,14 @@ export class SettingsListRefresher {
    * and the active submenu (if displayColors is open).
    *
    * Does NOT update the group row — callers should update that themselves.
+   *
+   * @param currentValues Optional per-key override for the displayed
+   *   `currentValue` (the label always shows the effective color). Used by
+   *   the provider override menu to display `(base)` for non-overridden keys.
    */
-  refreshDisplayColors(): void {
+  refreshDisplayColors(
+    currentValues?: Partial<Record<DisplayColorKey, string>>,
+  ): void {
     const displayColors = this.source.getDisplayColors();
 
     if (this.menu.displayColorSubmenuItems) {
@@ -120,20 +140,21 @@ export class SettingsListRefresher {
           item.label = `${paint("■", displayColors[key], this.theme)} ${
             DISPLAY_COLOR_LABELS[key]
           }`;
-          item.currentValue = displayColors[key] || "(none)";
+          item.currentValue =
+            currentValues?.[key] ?? (displayColors[key] || "(none)");
         }
       }
     }
 
     if (this.menu.activeSubmenuList) {
+      const internalItems = (
+        this.menu.activeSubmenuList as unknown as { items: SettingItem[] }
+      ).items;
       for (const key of ["count", "elapsed", "ttft"] as const) {
         this.menu.activeSubmenuList.updateValue(
           `displayColors.${key}`,
-          displayColors[key] || "(none)",
+          currentValues?.[key] ?? (displayColors[key] || "(none)"),
         );
-        const internalItems = (
-          this.menu.activeSubmenuList as unknown as { items: SettingItem[] }
-        ).items;
         if (internalItems) {
           const item = internalItems.find(
             (i: SettingItem) => i.id === `displayColors.${key}`,
@@ -142,7 +163,8 @@ export class SettingsListRefresher {
             item.label = `${paint("■", displayColors[key], this.theme)} ${
               DISPLAY_COLOR_LABELS[key]
             }`;
-            item.currentValue = displayColors[key] || "(none)";
+            item.currentValue =
+              currentValues?.[key] ?? (displayColors[key] || "(none)");
           }
         }
       }

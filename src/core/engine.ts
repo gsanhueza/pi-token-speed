@@ -210,12 +210,11 @@ export class TokenSpeedEngine {
     this._fallbackTokens = 0;
     this._tps = 0;
     this._pausedMs = 0;
-    // Clear any previous stream's TTFT so a stream with no user
-    // `message_start` (queued follow-up continuations) never shows a
-    // stale value. `stop()` must NOT reset it: the renderer reads `ttft`
-    // after the final stop to display the end-of-stream measurement.
-    this._ttftStart = 0;
-    this._ttftEnd = 0;
+    // Note: TTFT fields are deliberately NOT reset here — nor in stop().
+    // `startTTFT()` fires on user `message_start` *before* the first
+    // `text_start` calls start(), so any reset here would wipe the just-
+    // armed measurement. Continuations without a user message correctly
+    // keep the turn's first-response TTFT.
   }
 
   /**

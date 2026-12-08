@@ -212,7 +212,7 @@ describe("TokenSpeedEngine", () => {
       expect(engine.ttft).toBe(0);
     });
 
-    it("preserves the final measurement after stop and is reset by the next start", () => {
+    it("survives stop() and the next start() until the next startTTFT", () => {
       const eng = new TimeMockedEngine(settings, 1000);
       eng.startTTFT();
       eng.tick(50);
@@ -221,9 +221,12 @@ describe("TokenSpeedEngine", () => {
       // The renderer reads ttft after the final stop — it must survive
       eng.stop();
       expect(eng.ttft).toBe(50);
-      // A new stream (incl. continuations with no startTTFT) must not
-      // inherit the previous stream's value
+      // A follow-up continuation stream (no startTTFT) keeps the turn's
+      // TTFT; only the next user message_start re-arms it
       eng.start();
+      expect(eng.ttft).toBe(50);
+      eng.tick(30);
+      eng.startTTFT();
       expect(eng.ttft).toBe(0);
     });
   });

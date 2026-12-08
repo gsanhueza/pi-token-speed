@@ -142,8 +142,26 @@ describe("TokenSpeedEngine", () => {
         true;
       prov.recordDelta("x", 10); // +10 (provider)
       prov.recordDelta("x", 10); // no increment → 1 direct token
-      prov.recordDelta("x", 25); // +15 (provider)
-      expect(prov.tokenCount).toBe(26);
+      prov.recordDelta("x", 25); // +15 (provider), minus the 1 fallback token
+      expect(prov.tokenCount).toBe(25);
+    });
+
+    it("reconciles fallback tokens on the first usage report", () => {
+      const prov = new TimeMockedEngine(settings, 1000);
+      prov.initialize();
+      prov.start();
+      (prov as unknown as { _useProviderTokens: boolean })._useProviderTokens =
+        true;
+      // Early deltas carry no usage: counted via the fallback path
+      prov.recordDelta("a");
+      prov.recordDelta("a");
+      prov.recordDelta("a");
+      expect(prov.tokenCount).toBe(3);
+      // First usage arrives: total must snap to 10, not stack to 13
+      prov.recordDelta("b", 10);
+      expect(prov.tokenCount).toBe(10);
+      prov.recordDelta("c", 14);
+      expect(prov.tokenCount).toBe(14);
     });
   });
 
@@ -185,6 +203,28 @@ describe("TokenSpeedEngine", () => {
       // stopTTFT not called yet: _ttftEnd is 0, so ttft would be negative
       // without the guard
       expect(engine.ttft).toBeGreaterThanOrEqual(0);
+    });
+
+    it("stays 0 when stopTTFT is called without a prior startTTFT", () => {
+      // Queued follow-up continuations stream with no user message_start,
+      // so _ttftStart is never set — ttft must not become an epoch value
+      engine.stopTTFT();
+      expect(engine.ttft).toBe(0);
+    });
+
+    it("preserves the final measurement after stop and is reset by the next start", () => {
+      const eng = new TimeMockedEngine(settings, 1000);
+      eng.startTTFT();
+      eng.tick(50);
+      eng.stopTTFT();
+      expect(eng.ttft).toBe(50);
+      // The renderer reads ttft after the final stop — it must survive
+      eng.stop();
+      expect(eng.ttft).toBe(50);
+      // A new stream (incl. continuations with no startTTFT) must not
+      // inherit the previous stream's value
+      eng.start();
+      expect(eng.ttft).toBe(0);
     });
   });
 

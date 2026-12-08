@@ -29,6 +29,7 @@ export class TokenSpeedEngine {
 
   private _tps = 0;
   private _countedUsageOutput = 0;
+  private _fallbackTokens = 0;
 
   private _slidingWindow: SlidingWindow;
   private _useProviderTokens = USE_PROVIDER_TOKENS_DEFAULT;
@@ -103,17 +104,21 @@ export class TokenSpeedEngine {
       usageOutput > this._countedUsageOutput;
 
     if (shouldUseProviderTokens) {
-      this.recordTokens(usageOutput - this._countedUsageOutput);
+      // Reconcile with tokens already counted by the fallback path so the
+      // first usage report snaps the total instead of stacking on top of it.
+      const providerDelta =
+        usageOutput - this._countedUsageOutput - this._fallbackTokens;
+      this._fallbackTokens = 0;
       this._countedUsageOutput = usageOutput;
+      this.recordTokens(providerDelta);
       return;
     }
 
     // Fallback: estimate or direct counting
-    if (this._countStrategy === "estimate") {
-      this.recordTokens(this.estimateTokens(delta));
-    } else {
-      this.recordTokens(1);
-    }
+    const tokens =
+      this._countStrategy === "estimate" ? this.estimateTokens(delta) : 1;
+    this._fallbackTokens += tokens;
+    this.recordTokens(tokens);
   }
 
   /**
@@ -202,8 +207,15 @@ export class TokenSpeedEngine {
     this._endTime = this.now();
     this._slidingWindow.reset();
     this._countedUsageOutput = 0;
+    this._fallbackTokens = 0;
     this._tps = 0;
     this._pausedMs = 0;
+    // Clear any previous stream's TTFT so a stream with no user
+    // `message_start` (queued follow-up continuations) never shows a
+    // stale value. `stop()` must NOT reset it: the renderer reads `ttft`
+    // after the final stop to display the end-of-stream measurement.
+    this._ttftStart = 0;
+    this._ttftEnd = 0;
   }
 
   /**
@@ -216,10 +228,13 @@ export class TokenSpeedEngine {
 
   /**
    * Records the end timestamp for TTFT measurement.
-   * Only captures once per stream (guarded by _ttftEnd).
+   * Only captures once per stream (guarded by _ttftEnd), and only when a
+   * measurement was actually started — streams with no user `message_start`
+   * (queued follow-up continuations) never call `startTTFT()`, so `_ttftStart`
+   * stays 0 and stopping would otherwise report an epoch-sized TTFT.
    */
   stopTTFT(): void {
-    if (this._ttftEnd !== 0) return;
+    if (this._ttftStart === 0 || this._ttftEnd !== 0) return;
     this._ttftEnd = this.now();
   }
 

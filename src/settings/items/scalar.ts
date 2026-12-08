@@ -142,10 +142,27 @@ export abstract class ScalarSettingsItem<T> extends SettingsItem {
       };
     }
     if (typeof this.options.default === "number") {
+      const num = Number(value);
+      if (
+        isNaN(num) ||
+        (this.options.min !== undefined && num < this.options.min) ||
+        (this.options.max !== undefined && num > this.options.max)
+      ) {
+        return {
+          valid: false,
+          errors: [
+            `Invalid ${this.id}: "${value}" (expected a number${
+              this.options.min !== undefined || this.options.max !== undefined
+                ? ` between ${this.options.min ?? "-∞"} and ${this.options.max ?? "∞"}`
+                : ""
+            })`,
+          ],
+        };
+      }
       return {
         valid: true,
         config: {
-          [this.options.id]: Number(value),
+          [this.options.id]: num,
         } as Partial<TokenSpeedConfig>,
       };
     }

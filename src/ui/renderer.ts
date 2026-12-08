@@ -46,22 +46,25 @@ export class Renderer {
    * Updates the status bar, throttled by the configured updateInterval.
    * If updateInterval is undefined, updates happen immediately (current behavior).
    *
+   * The interval is read from the provider-resolved config, so per-provider
+   * `updateInterval` overrides apply like any other renderer-side key.
+   *
    * @param ctx The context used by Pi.
    */
   update(ctx: ExtensionContext): void {
-    const config = this.settings.getConfig();
+    const config = this.settings.resolveConfig(ctx.model?.provider);
     const interval = config.updateInterval;
 
     // If no interval set, update immediately (current behavior)
     if (!interval) {
-      this.render(ctx);
+      this.render(ctx, config);
       return;
     }
 
     const now = Date.now();
 
     if (now - this.lastUpdateTime >= interval) {
-      this.render(ctx);
+      this.render(ctx, config);
       this.lastUpdateTime = now;
     }
   }
@@ -70,9 +73,10 @@ export class Renderer {
    * Renders the status bar update without throttling.
    *
    * @param ctx The context used by Pi.
+   * @param config The pre-resolved config (resolved from `ctx` when omitted).
    */
-  private render(ctx: ExtensionContext): void {
-    const config = this.settings.resolveConfig(ctx.model?.provider);
+  private render(ctx: ExtensionContext, config?: TokenSpeedConfig): void {
+    config ??= this.settings.resolveConfig(ctx.model?.provider);
     const theme = ctx.ui.theme;
 
     // Render TPS first

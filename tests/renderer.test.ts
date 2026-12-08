@@ -189,6 +189,29 @@ describe("Renderer", () => {
       renderer.update(ctx);
       expect(renderSpy).toHaveBeenCalledTimes(2);
     });
+
+    it("throttles using the provider-resolved updateInterval", () => {
+      // Base config has no interval (every call would render), but the
+      // provider-resolved config sets 500ms — the override must drive it
+      const resolvedSettings = {
+        ...settings,
+        resolveConfig: () => ({ ...configRef.current, updateInterval: 500 }),
+      };
+      renderer = new Renderer(engine, resolvedSettings as any);
+      ctx.model = { provider: "anthropic" } as any;
+      const renderSpy = vi.spyOn(renderer as any, "render");
+
+      renderer.update(ctx);
+      expect(renderSpy).toHaveBeenCalledTimes(1);
+
+      // Within the resolved 500ms window
+      renderer.update(ctx);
+      expect(renderSpy).toHaveBeenCalledTimes(1);
+
+      (renderer as any).lastUpdateTime = Date.now() - 600;
+      renderer.update(ctx);
+      expect(renderSpy).toHaveBeenCalledTimes(2);
+    });
   });
 
   // ---- render (status bar text) ----

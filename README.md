@@ -111,7 +111,7 @@ Different providers stream at very different speeds and report tokens differentl
 }
 ```
 
-Keys are matched against the model's provider id (e.g. `anthropic`, `openai`, `google`, `github-copilot`). Override blocks may be **partial**: any key you omit falls back to the base config, and `thresholds`/`colors` merge per-tier (an override specifying only `thresholds.fast` doesn't wipe the sibling tiers). Invalid keys are dropped with a warning at session start, falling back to base.
+Keys are matched against the model's provider id (e.g. `anthropic`, `openai`, `google`, `github-copilot`). Override blocks may be **partial**: any key you omit falls back to the base config, and `thresholds`/`colors`/`displayColors` merge per-tier/per-key (an override specifying only `thresholds.fast` doesn't wipe the sibling tiers). Invalid keys are dropped with a warning at session start, falling back to base.
 
 Resolution timing per key group:
 
@@ -122,7 +122,7 @@ You can also manage overrides interactively with `/tps overrides` (see [Commands
 
 ### Configuration Validation
 
-Invalid configuration values are automatically corrected to their defaults. A warning notification is displayed in the Pi status bar at session start listing any corrections made. The `slidingWindow` value is also clamped between `100ms` and `30000ms` (30s).
+Invalid configuration values are automatically corrected to their defaults. A warning notification is displayed at session start listing any corrections made. The `slidingWindow` value is also clamped between `100ms` and `30000ms` (30s).
 
 ### Configuration Options
 
@@ -162,10 +162,10 @@ A small interactive menu is available when running `/tps` in the editor, where y
 - **Sliding window** — time window for TPS calculation (see [Sliding Window](#sliding-window))
 - **End-of-stream TPS** — what to show after streaming ends (`average` or `last`)
 - **Format duration** — show elapsed time in human-readable units (see [Duration Formatting](#duration-formatting))
+- **Suffix theming** — choose how uncolored suffix parts are styled (empty, dim, or muted) (see [Suffix Theming](#suffix-theming))
 - **Thresholds** — customize the TPS threshold values for each tier (see [Threshold Customization](#threshold-customization))
 - **Colors** — customize the color for each TPS tier (see [Color Customization](#color-customization))
 - **Display colors** — customize the color for the suffix parts (count, elapsed, ttft) (see [Display Color Customization](#display-color-customization))
-- **Suffix theming** — choose how uncolored suffix parts are styled (empty, dim, or muted) (see [Suffix Theming](#suffix-theming))
 
 Per-provider overrides are managed separately via `/tps overrides` (see [Provider Overrides](#provider-overrides)).
 

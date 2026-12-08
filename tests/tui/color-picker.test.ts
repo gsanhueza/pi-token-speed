@@ -375,3 +375,54 @@ describe("TierSubmenuBuilder.buildDisplayColors", () => {
     }
   });
 });
+
+describe("submenu dialogs resolve initialValue lazily", () => {
+  let settings: ReturnType<typeof makeSettingsMock>;
+  let builder: TierSubmenuBuilder;
+
+  beforeEach(() => {
+    settings = makeSettingsMock();
+    builder = new TierSubmenuBuilder(makeTheme(), makeTui(), settings);
+  });
+
+  it("color dialog shows the updated color when re-opened", () => {
+    const items = builder.buildColors();
+    const item = items.find((i) => i.id === "colors.slow")!;
+    // Simulate a saved change: the color list is not rebuilt, but the
+    // dialog re-open must read the fresh value.
+    settings.setConfig({
+      colors: { ...settings.getConfig().colors, slow: "#123456" },
+    });
+    const dialog = item.submenu!(item.currentValue, () => {}) as {
+      render(width: number): string[];
+    };
+    expect(dialog.render(80).join("\n")).toContain("#123456");
+  });
+
+  it("threshold dialog shows the updated threshold when re-opened", () => {
+    const items = builder.buildThresholds();
+    const item = items.find((i) => i.id === "thresholds.slow")!;
+    settings.setConfig({
+      thresholds: { ...settings.getConfig().thresholds, slow: 42 },
+    });
+    const dialog = item.submenu!(item.currentValue, () => {}) as {
+      render(width: number): string[];
+    };
+    expect(dialog.render(80).join("\n")).toContain("42");
+  });
+
+  it("display color dialog shows the updated color when re-opened", () => {
+    const items = builder.buildDisplayColors();
+    const item = items.find((i) => i.id === "displayColors.count")!;
+    settings.setConfig({
+      displayColors: {
+        ...settings.getConfig().displayColors,
+        count: "#654321",
+      },
+    });
+    const dialog = item.submenu!(item.currentValue, () => {}) as {
+      render(width: number): string[];
+    };
+    expect(dialog.render(80).join("\n")).toContain("#654321");
+  });
+});

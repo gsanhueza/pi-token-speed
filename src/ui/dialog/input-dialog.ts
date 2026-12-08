@@ -23,7 +23,12 @@ export class InputDialog extends BaseDialog implements Component {
     super(options.theme, options.tui);
     this.options = options;
 
-    const initial = options.initialValue ?? "";
+    // initialValue may be a thunk so callers can resolve it lazily when
+    // the dialog opens (values must not go stale between re-opens).
+    const initial =
+      typeof options.initialValue === "function"
+        ? options.initialValue()
+        : (options.initialValue ?? "");
     this.input = options.createInput?.() ?? new Input();
     this.input.setValue(initial);
     for (let i = 0; i < [...initial].length; i++) {
@@ -184,7 +189,7 @@ interface InputDialogOptions {
   title: string;
   message: string;
   placeholder?: string;
-  initialValue?: string;
+  initialValue?: string | (() => string);
   validate?: (raw: string) => string | null;
   createInput?: () => Input;
   onSubmit: (value: string) => void;

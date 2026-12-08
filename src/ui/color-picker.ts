@@ -54,7 +54,8 @@ export class TierSubmenuBuilder {
           title: `${tier.label} color`,
           message: this.colorMessage(tier, hex),
           placeholder: "#RRGGBB or theme color name",
-          initialValue: this.colorInitialValue(tier, hex),
+          initialValue: () =>
+            this.colorInitialValue(tier, this.resolveColor(tier.key)),
           // Live color preview while typing (hex or theme name).
           createInput: () => new ColorInput({ theme: this.theme }),
           // Normalize on commit: hex is stored lower-cased regardless
@@ -85,7 +86,8 @@ export class TierSubmenuBuilder {
           title: `${tier.label} threshold`,
           message: this.thresholdMessage(tier, value),
           placeholder: "non-negative integer",
-          initialValue: this.thresholdInitialValue(tier, value),
+          initialValue: () =>
+            this.thresholdInitialValue(tier, this.resolveThreshold(tier.key)),
           validate: (raw) => this.validateThreshold(raw),
         }),
       };
@@ -109,7 +111,8 @@ export class TierSubmenuBuilder {
           title: `${DISPLAY_COLOR_LABELS[key]} display color`,
           message: this.displayColorMessage(key, hex),
           placeholder: "#RRGGBB or theme color name",
-          initialValue: this.displayColorInitialValue(key, hex),
+          initialValue: () =>
+            this.displayColorInitialValue(key, this.resolveDisplayColor(key)),
           createInput: () => new ColorInput({ theme: this.theme }),
           validate: (raw) => this.validateDisplayColor(raw),
         }),

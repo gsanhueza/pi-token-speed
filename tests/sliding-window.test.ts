@@ -111,4 +111,25 @@ describe("SlidingWindow", () => {
     expect(w["events"]).toHaveLength(1);
     expect(w["events"][0].tokens).toBe(1); // only the fresh event remains
   });
+
+  it("running sum matches the in-window sum after every getTps", () => {
+    // The window evicts stale events lazily inside getTps, so `sum` is only
+    // guaranteed to equal events[windowStartIndex..] right after a getTps —
+    // assert exactly that across randomized events, incl. compaction.
+    const win = new SlidingWindow(500);
+    const inWindowSum = () =>
+      win["events"]
+        .slice(win["windowStartIndex"])
+        .reduce((acc, e) => acc + e.tokens, 0);
+
+    let t = 10_000;
+    for (let i = 0; i < 6000; i++) {
+      t += Math.floor(Math.random() * 3); // 0-2ms steps: keeps many in-window
+      win.record(Math.floor(Math.random() * 10) + 1, t);
+      if (i % 7 === 0) {
+        win.getTps(t + 100); // evict + compact along the way
+        expect(win["sum"]).toBe(inWindowSum());
+      }
+    }
+  });
 });

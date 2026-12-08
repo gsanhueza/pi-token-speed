@@ -10,6 +10,8 @@ import { COMPACTION_THRESHOLD, MIN_SLIDING_WINDOW } from "../config/constants";
 export class SlidingWindow {
   private readonly events: { time: number; tokens: number }[] = [];
   private windowStartIndex = 0;
+  /** Total tokens across all events; maintained incrementally. */
+  private sum = 0;
 
   constructor(private readonly windowMs: number) {}
 
@@ -22,6 +24,7 @@ export class SlidingWindow {
    */
   record(tokens: number, now: number): void {
     this.events.push({ time: now, tokens });
+    this.sum += tokens;
 
     if (this.windowStartIndex >= COMPACTION_THRESHOLD) {
       this.compact();
@@ -46,21 +49,19 @@ export class SlidingWindow {
 
     const windowStart = now - this.windowMs;
 
-    // Advance past events older than the window
+    // Advance past events older than the window, subtracting them from
+    // the running sum
     while (
       this.windowStartIndex < this.events.length &&
       this.events[this.windowStartIndex].time < windowStart
     ) {
+      this.sum -= this.events[this.windowStartIndex].tokens;
       this.windowStartIndex++;
     }
 
     if (this.windowStartIndex >= this.events.length) return 0;
 
-    // Sum tokens in the window
-    let windowTokenCount = 0;
-    for (let i = this.windowStartIndex; i < this.events.length; i++) {
-      windowTokenCount += this.events[i].tokens;
-    }
+    const windowTokenCount = this.sum;
 
     if (windowTokenCount === 0) return 0;
 
@@ -90,6 +91,8 @@ export class SlidingWindow {
    */
   private compact(): void {
     if (this.windowStartIndex === 0) return;
+    // Events before windowStartIndex were already evicted (and subtracted
+    // from the sum) by getTps — compaction only drops them from the array.
     this.events.splice(0, this.windowStartIndex);
     this.windowStartIndex = 0;
   }
@@ -100,5 +103,6 @@ export class SlidingWindow {
   reset(): void {
     this.events.length = 0;
     this.windowStartIndex = 0;
+    this.sum = 0;
   }
 }

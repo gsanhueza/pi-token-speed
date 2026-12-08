@@ -5,7 +5,11 @@ import {
   MIN_SLIDING_WINDOW,
 } from "../src/config/constants";
 import { OverrideValidator } from "../src/settings/items/override-validator";
-import { isValidHex } from "../src/settings/items/tiers/validation";
+import {
+  isValidHex,
+  isValidTheme,
+  isColorValue,
+} from "../src/settings/items/tiers/validation";
 import { makeSettingsMock } from "./mocks/settings";
 
 const settings = makeSettingsMock();
@@ -27,6 +31,46 @@ describe("isValidHex", () => {
     "",
   ])("rejects invalid hex %s", (hex) => {
     expect(isValidHex(hex)).toBe(false);
+  });
+});
+
+describe("isValidTheme", () => {
+  it.each([
+    "accent",
+    "success",
+    "error",
+    "warning",
+    "muted",
+    "dim",
+    "text",
+    "borderAccent",
+    "mdHeading",
+    "bashMode",
+  ])("accepts theme color name %s", (name) => {
+    expect(isValidTheme(name)).toBe(true);
+  });
+
+  it.each([
+    "", // empty
+    "Success", // case-sensitive
+    "bogus", // unknown token
+    "#00ff88", // hex is not a theme name
+    "accent ", // whitespace
+  ])("rejects invalid theme name %s", (name) => {
+    expect(isValidTheme(name)).toBe(false);
+  });
+});
+
+describe("isColorValue", () => {
+  it("accepts hex values and theme color names", () => {
+    expect(isColorValue("#00ff88")).toBe(true);
+    expect(isColorValue("success")).toBe(true);
+  });
+
+  it("rejects values that are neither hex nor a theme name", () => {
+    expect(isColorValue("")).toBe(false);
+    expect(isColorValue("nope")).toBe(false);
+    expect(isColorValue("00ff88")).toBe(false);
   });
 });
 
@@ -167,7 +211,6 @@ describe("validateOverride", () => {
     expect(good.errors).toEqual([]);
     // Valid hex is lowercased
     expect(good.config.colors).toEqual({ fast: "#abcdef" });
-
     // A partial that leaves the merged set invalid is dropped: an invalid
     // base color (e.g. from a legacy flat key) cannot be repaired by the
     // override, so the whole group falls back to base
@@ -181,6 +224,25 @@ describe("validateOverride", () => {
     ).validate({ colors: { slow: "#00ff88" } });
     expect(bad.config.colors).toBeUndefined();
     expect(bad.errors[0]).toContain("Effective colors must be valid hex");
+  });
+
+  it("keeps theme color names in colors and displayColors overrides", () => {
+    const { config, errors } = validator.validate({
+      colors: { fast: "success", medium: "borderAccent" },
+      displayColors: { count: "warning" },
+    });
+    expect(errors).toEqual([]);
+    // CamelCase theme names are preserved (not lowercased like hex)
+    expect(config.colors).toEqual({ fast: "success", medium: "borderAccent" });
+    expect(config.displayColors).toEqual({ count: "warning" });
+  });
+
+  it("rejects values that are neither hex nor a theme color name", () => {
+    const { config, errors } = validator.validate({ colors: { fast: "nope" } });
+    expect(config.colors).toBeUndefined();
+    expect(errors[0]).toContain(
+      "expected hex like '#00ff88' or a theme color name like 'success'",
+    );
   });
 
   it("drops non-object thresholds and colors groups", () => {

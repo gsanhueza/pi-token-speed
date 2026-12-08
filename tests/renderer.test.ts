@@ -306,6 +306,31 @@ describe("Renderer", () => {
       );
     });
 
+    it("colors tier measurements via theme.fg for theme color names", () => {
+      configRef.current = makeConfig({
+        colors: {
+          slow: "#ffcc00",
+          medium: "#88cc00",
+          fast: "#44cc44",
+          blazing: "success",
+        },
+      });
+      const fg = vi.fn((color: string, text: string) => `${color}:${text}`);
+      ctx = makeContext();
+      // ui.theme is readonly on the typed context
+      (ctx.ui as any).theme = { fg };
+      const setStatusSpy = vi.spyOn(ctx.ui, "setStatus");
+      engine["_tps"] = 150; // blazing tier
+
+      (renderer as any).render(ctx);
+
+      expect(fg).toHaveBeenCalledWith("success", "150.0 tok/s");
+      expect(setStatusSpy).toHaveBeenCalledWith(
+        STATUS_KEY,
+        expect.stringContaining("success:150.0 tok/s"),
+      );
+    });
+
     it.each([
       ["tps", "tps"],
       ["ttft", "ttft"],
@@ -692,6 +717,28 @@ describe("Renderer", () => {
       const calledWith = setStatusSpy.mock.calls[0][1] as string;
       expect(calledWith).toContain("\x1b[38;2;0;255;136m");
       expect(calledWith).toContain("\x1b[38;2;255;170;0m");
+    });
+
+    it("applies theme color names via theme.fg in stats mode", () => {
+      configRef.current = makeConfig({
+        display: "stats",
+        displayColors: { count: "accent", elapsed: "", ttft: "" },
+      });
+      const fg = vi.fn((color: string, text: string) => `${color}:${text}`);
+      ctx = makeContext();
+      // ui.theme is readonly on the typed context
+      (ctx.ui as any).theme = { fg };
+      renderer = new Renderer(engine, settings as any);
+      engine["_tokenCount"] = 200;
+      engine["_startTime"] = Date.now() - 5000;
+      engine["_endTime"] = Date.now();
+
+      const setStatusSpy = vi.spyOn(ctx.ui, "setStatus");
+      (renderer as any).render(ctx);
+
+      expect(fg).toHaveBeenCalledWith("accent", "200 tok");
+      const calledWith = setStatusSpy.mock.calls[0][1] as string;
+      expect(calledWith).toContain("accent:200 tok");
     });
 
     it("applies TTFT color in ttft mode", () => {

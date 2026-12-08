@@ -11,6 +11,7 @@ import type {
 } from "../config/types";
 import { TokenSpeedEngine } from "../core/engine";
 import { type DisplayMode } from "../settings/items/display";
+import { isValidTheme } from "../settings/items/tiers/validation";
 import { truecolor } from "./ansi";
 
 /**
@@ -79,7 +80,11 @@ export class Renderer {
     const measurement = `${tps.toFixed(1)} tok/s`;
 
     const color = this.getColor(config, tps);
-    const displayValue = truecolor(measurement, color);
+    // Theme color names resolve against the active theme at render time;
+    // hex values use truecolor escapes.
+    const displayValue = isValidTheme(color)
+      ? theme.fg(color as ThemeColor, measurement)
+      : truecolor(measurement, color);
 
     // Build the suffix based on display mode
     const suffix = this.buildSuffix(config.display, {
@@ -270,14 +275,19 @@ export class Renderer {
   }
 
   /**
-   * Returns `text` colored with `hex`, themed by `suffixTheme`, or plain.
+   * Returns `text` colored with `hex` or a theme color name, themed by
+   * `suffixTheme`, or plain.
    */
   private colorOrTheme(
     text: string,
     hex: string,
     opts: StatsFormatOptions,
   ): string {
-    if (hex) return truecolor(text, hex);
+    if (hex) {
+      return isValidTheme(hex)
+        ? opts.theme.fg(hex as ThemeColor, text)
+        : truecolor(text, hex);
+    }
     if (opts.suffixTheme)
       return opts.theme.fg(opts.suffixTheme as ThemeColor, text);
     return text;

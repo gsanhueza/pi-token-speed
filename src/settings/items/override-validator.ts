@@ -10,7 +10,11 @@ import { SETTINGS_ITEMS } from "../defaults";
 import { COLOR_ITEMS } from "./colors";
 import { DISPLAY_COLOR_ITEMS } from "./display-colors";
 import { THRESHOLD_ITEMS } from "./thresholds";
-import { isAscendingThresholds, isValidHex } from "./tiers/validation";
+import {
+  isAscendingThresholds,
+  isColorValue,
+  isValidHex,
+} from "./tiers/validation";
 
 /**
  * Validates a provider override block against a base config.
@@ -123,7 +127,7 @@ export class OverrideValidator {
     }
   }
 
-  /** Colors: keep only valid tiers, then validate all merged values are hex. */
+  /** Colors: keep only valid tiers, then validate all merged values. */
   private validateColors(
     cleaned: ProviderOverride,
     errors: string[],
@@ -142,10 +146,13 @@ export class OverrideValidator {
       if (tierItem) {
         const result = tierItem.validate(value);
         if (result.valid) {
-          partial[tier as TierName] = value.toLowerCase() as Colors[TierName];
+          // Theme names are camelCase; only normalize hex.
+          partial[tier as TierName] = (
+            isValidHex(value) ? value.toLowerCase() : value
+          ) as Colors[TierName];
         } else {
           errors.push(
-            `- providerOverrides["${this.providerId}"]: Invalid colors.${tier} "${value}" (expected hex like '#00ff88') — tier falls back to base.`,
+            `- providerOverrides["${this.providerId}"]: Invalid colors.${tier} "${value}" (expected hex like '#00ff88' or a theme color name like 'success') — tier falls back to base.`,
           );
         }
       } else {
@@ -156,9 +163,12 @@ export class OverrideValidator {
     }
 
     const merged = { ...this.base.colors, ...partial };
-    const allValid = Object.values(merged).every((c) => isValidHex(c));
+    const allValid = Object.values(merged).every((c) => isColorValue(c));
     if (!allValid) {
-      drop("colors", "Effective colors must be valid hex strings");
+      drop(
+        "colors",
+        "Effective colors must be valid hex strings or theme color names",
+      );
     } else if (Object.keys(partial).length > 0) {
       cleaned.colors = partial;
     } else {
@@ -186,11 +196,14 @@ export class OverrideValidator {
       if (keyItem) {
         const result = keyItem.validate(value);
         if (result.valid) {
+          // Theme names are camelCase; only normalize hex.
           partial[key as keyof DisplayColors] =
-            typeof value === "string" ? value.toLowerCase() : value;
+            typeof value === "string" && isValidHex(value)
+              ? value.toLowerCase()
+              : value;
         } else {
           errors.push(
-            `- providerOverrides["${this.providerId}"]: Invalid displayColors.${key} "${value}" (expected hex like '#00ff88') — key falls back to base.`,
+            `- providerOverrides["${this.providerId}"]: Invalid displayColors.${key} "${value}" (expected hex like '#00ff88' or a theme color name like 'success') — key falls back to base.`,
           );
         }
       } else {

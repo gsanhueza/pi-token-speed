@@ -2,7 +2,7 @@ import type { TierName, TokenSpeedConfig } from "../../../config/types";
 import type { ValidationCheckResult, ValidationResult } from "../../base";
 import { TIERS } from "../../options";
 import { TierSettingsItem } from "../tiers/base";
-import { isValidHex } from "../tiers/validation";
+import { isColorValue, isValidHex } from "../tiers/validation";
 
 export const COLOR_SLOW = "#ff4444";
 export const COLOR_MEDIUM = "#ffaa00";
@@ -15,7 +15,7 @@ export class ColorItem extends TierSettingsItem {
   }
 
   readonly label = TIERS.find((t) => t.key === this.tier)!.label;
-  readonly description = `Hex color for the ${this.tier} tier`;
+  readonly description = `Color (hex #RRGGBB or theme color name) for the ${this.tier} tier`;
 
   /**
    * Formats the current color value for the tier.
@@ -29,35 +29,48 @@ export class ColorItem extends TierSettingsItem {
   }
 
   /**
-   * Validates a raw color value (hex string).
+   * Validates a raw color value (hex string or theme color name).
    *
    * @param value The raw config value to validate.
    * @returns Whether the value is valid.
    */
   validate(value: unknown): ValidationCheckResult {
     if (value === undefined) return { valid: true };
-    if (typeof value !== "string" || !isValidHex(value)) {
-      return { valid: false, errors: [`Invalid hex color: "${value}"`] };
+    if (typeof value !== "string" || !isColorValue(value)) {
+      return { valid: false, errors: [invalidColorMessage(value)] };
     }
     return { valid: true };
   }
 
   /**
-   * Validates and sets a hex color for this tier.
+   * Validates and sets a color (hex or theme color name) for this tier.
    *
-   * @param _config The current config (unused; validation is hex-only).
-   * @param value The hex color string to set.
+   * @param _config The current config (unused; validation is value-only).
+   * @param value The color string to set.
    * @returns A ValidationResult with the color partial.
    */
   setConfig(_config: TokenSpeedConfig, value: string): ValidationResult {
-    if (!isValidHex(value)) {
-      return { valid: false, errors: [`Invalid hex color: "${value}"`] };
+    if (!isColorValue(value)) {
+      return { valid: false, errors: [invalidColorMessage(value)] };
     }
     return {
       valid: true,
       config: {
-        colors: { [this.tier]: value.toLowerCase() },
+        // Theme names are camelCase; only normalize hex.
+        colors: {
+          [this.tier]: isValidHex(value) ? value.toLowerCase() : value,
+        },
       } as unknown as Partial<TokenSpeedConfig>,
     };
   }
+}
+
+/**
+ * Builds the validation error message for an invalid color value.
+ *
+ * @param value The raw (invalid) value.
+ * @returns The error message.
+ */
+function invalidColorMessage(value: unknown): string {
+  return `Invalid color "${String(value)}" — expected a hex color (#RRGGBB) or a theme color name (e.g. "success").`;
 }

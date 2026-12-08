@@ -40,14 +40,19 @@ describe("DisplayColorsGroupSettingsItem", () => {
     });
   });
 
-  it("rejects an object with an invalid hex color", () => {
+  it("rejects an object with an invalid color", () => {
     const result = item.validate({
       count: "nope",
       elapsed: "#00ff00",
       ttft: "#0000ff",
     });
     expect(result.valid).toBe(false);
-    expect(result.errors).toContain('Invalid hex color: "nope"');
+    expect(result.errors![0]).toContain('Invalid color "nope"');
+  });
+
+  it("accepts theme color names", () => {
+    const result = item.validate({ count: "accent", elapsed: "success" });
+    expect(result.valid).toBe(true);
   });
 
   it("accepts a partial object with valid hex values", () => {

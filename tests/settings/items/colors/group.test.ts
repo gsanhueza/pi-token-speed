@@ -45,7 +45,7 @@ describe("ColorsGroupSettingsItem", () => {
     expect(result.valid).toBe(true);
   });
 
-  it("rejects an object with an invalid hex color", () => {
+  it("rejects an object with an invalid color", () => {
     const result = item.validate({
       slow: "nope",
       medium: "#00ff00",
@@ -53,7 +53,17 @@ describe("ColorsGroupSettingsItem", () => {
       blazing: "#ffffff",
     });
     expect(result.valid).toBe(false);
-    expect(result.errors).toContain('Invalid hex color: "nope"');
+    expect(result.errors![0]).toContain('Invalid color "nope"');
+  });
+
+  it("accepts theme color names", () => {
+    const result = item.validate({
+      slow: "error",
+      medium: "warning",
+      fast: "success",
+      blazing: "accent",
+    });
+    expect(result.valid).toBe(true);
   });
 
   it("rejects an object with multiple invalid colors", () => {

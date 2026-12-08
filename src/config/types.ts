@@ -8,7 +8,8 @@ import { type EndTpsBehavior } from "../settings/items/end-tps-behavior";
 export type DisplayColorKey = "count" | "elapsed" | "ttft";
 
 /**
- * Hex color (`#RRGGBB`) for each colorizable suffix part.
+ * Color for each colorizable suffix part: hex (`#RRGGBB`) or a Pi theme
+ * color name (e.g. `"success"`). `""` = uncolored.
  */
 export interface DisplayColors extends Record<DisplayColorKey, string> {}
 
@@ -33,7 +34,7 @@ interface Tiers<T> {
 export interface Thresholds extends Tiers<number> {}
 
 /**
- * Hex color (`#RRGGBB`) used for each TPS tier.
+ * Color used for each TPS tier: hex (`#RRGGBB`) or a Pi theme color name.
  */
 export interface Colors extends Tiers<string> {}
 

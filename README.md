@@ -126,28 +126,28 @@ Invalid configuration values are automatically corrected to their defaults. A wa
 
 ### Configuration Options
 
-| Option               | Type                           | Default     | Description                                                                                       |
-| -------------------- | ------------------------------ | ----------- | ------------------------------------------------------------------------------------------------- |
-| `thresholds.slow`    | number                         | `0`         | Minimum TPS threshold ("slow")                                                                    |
-| `thresholds.medium`  | number                         | `15`        | TPS above this is "medium"                                                                        |
-| `thresholds.fast`    | number                         | `30`        | TPS above this is "fast"                                                                          |
-| `thresholds.blazing` | number                         | `45`        | TPS above this is "blazing"                                                                       |
-| `colors.slow`        | string                         | `"#ff4444"` | Color for slow tier                                                                               |
-| `colors.medium`      | string                         | `"#ffaa00"` | Color for medium tier                                                                             |
-| `colors.fast`        | string                         | `"#00ff88"` | Color for fast tier                                                                               |
-| `colors.blazing`     | string                         | `"#44ddff"` | Color for blazing tier                                                                            |
-| `slidingWindow`      | number                         | `1000`      | Sliding window duration in ms                                                                     |
-| `display`            | `tps`, `ttft`, `stats`, `full` | `tps`       | Display mode (see [Display Modes](#display-modes))                                                |
-| `useProviderTokens`  | boolean                        | `false`     | Opt-in: use provider-reported count instead of the extension one                                  |
-| `countStrategy`      | `estimate`, `direct`           | `direct`    | Token counting strategy used by the extension's own counter                                       |
-| `endTpsBehavior`     | `average`, `last`              | `average`   | What to show after streaming ends                                                                 |
-| `icon`               | string                         | `"⚡"`      | Icon shown before the prefix label in the status bar                                              |
-| `prefix`             | string                         | `"TPS"`     | Prefix label shown before the measurement                                                         |
-| `updateInterval`     | number                         | `0`         | Status bar update interval in ms (0 = every delta)                                                |
-| `formatDuration`     | boolean                        | `false`     | Show elapsed time in human-readable units (see [Duration Formatting](#duration-formatting))       |
-| `suffixTheme`        | `""`, `"dim"`, `"muted"`       | `""`        | Style for uncolored suffix parts (empty, dim, or muted)                                           |
-| `displayColors`      | object                         | `{}`        | Hex colors for the suffix parts (see [Display Color Customization](#display-color-customization)) |
-| `providerOverrides`  | object                         | `{}`        | Per-provider config overrides (see [Provider Overrides](#provider-overrides))                     |
+| Option               | Type                           | Default     | Description                                                                                                              |
+| -------------------- | ------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `thresholds.slow`    | number                         | `0`         | Minimum TPS threshold ("slow")                                                                                           |
+| `thresholds.medium`  | number                         | `15`        | TPS above this is "medium"                                                                                               |
+| `thresholds.fast`    | number                         | `30`        | TPS above this is "fast"                                                                                                 |
+| `thresholds.blazing` | number                         | `45`        | TPS above this is "blazing"                                                                                              |
+| `colors.slow`        | string                         | `"#ff4444"` | Color for slow tier                                                                                                      |
+| `colors.medium`      | string                         | `"#ffaa00"` | Color for medium tier                                                                                                    |
+| `colors.fast`        | string                         | `"#00ff88"` | Color for fast tier                                                                                                      |
+| `colors.blazing`     | string                         | `"#44ddff"` | Color for blazing tier                                                                                                   |
+| `slidingWindow`      | number                         | `1000`      | Sliding window duration in ms                                                                                            |
+| `display`            | `tps`, `ttft`, `stats`, `full` | `tps`       | Display mode (see [Display Modes](#display-modes))                                                                       |
+| `useProviderTokens`  | boolean                        | `false`     | Opt-in: use provider-reported count instead of the extension one                                                         |
+| `countStrategy`      | `estimate`, `direct`           | `direct`    | Token counting strategy used by the extension's own counter                                                              |
+| `endTpsBehavior`     | `average`, `last`              | `average`   | What to show after streaming ends                                                                                        |
+| `icon`               | string                         | `"⚡"`      | Icon shown before the prefix label in the status bar                                                                     |
+| `prefix`             | string                         | `"TPS"`     | Prefix label shown before the measurement                                                                                |
+| `updateInterval`     | number                         | `0`         | Status bar update interval in ms (0 = every delta)                                                                       |
+| `formatDuration`     | boolean                        | `false`     | Show elapsed time in human-readable units (see [Duration Formatting](#duration-formatting))                              |
+| `suffixTheme`        | `""`, `"dim"`, `"muted"`       | `""`        | Style for uncolored suffix parts (empty, dim, or muted)                                                                  |
+| `displayColors`      | object                         | `{}`        | Colors (hex or theme color names) for the suffix parts (see [Display Color Customization](#display-color-customization)) |
+| `providerOverrides`  | object                         | `{}`        | Per-provider config overrides (see [Provider Overrides](#provider-overrides))                                            |
 
 ### Interactive Menu
 
@@ -163,8 +163,8 @@ A small interactive menu is available when running `/tps` in the editor, where y
 - **End-of-stream TPS** — what to show after streaming ends (`average` or `last`)
 - **Format duration** — show elapsed time in human-readable units (see [Duration Formatting](#duration-formatting))
 - **Thresholds** — customize the TPS threshold values for each tier (see [Threshold Customization](#threshold-customization))
-- **Colors** — customize the hex color for each TPS tier (see [Color Customization](#color-customization))
-- **Display colors** — customize the hex color for the suffix parts (count, elapsed, ttft) (see [Display Color Customization](#display-color-customization))
+- **Colors** — customize the color for each TPS tier (see [Color Customization](#color-customization))
+- **Display colors** — customize the color for the suffix parts (count, elapsed, ttft) (see [Display Color Customization](#display-color-customization))
 - **Suffix theming** — choose how uncolored suffix parts are styled (empty, dim, or muted) (see [Suffix Theming](#suffix-theming))
 
 Per-provider overrides are managed separately via `/tps overrides` (see [Provider Overrides](#provider-overrides)).
@@ -261,6 +261,25 @@ Alternatively, you can set colors directly in `~/.pi/agent/settings.json`:
 }
 ```
 
+#### Theme Colors
+
+Instead of hex values, `colors` and `displayColors` also accept Pi theme color names (e.g. `"success"`, `"accent"`, `"warning"`, `"error"`, `"muted"`, `"dim"`, `"text"`). Theme colors are resolved against the active theme at render time, so they adapt automatically when you switch themes or light/dark mode:
+
+```json
+{
+  "tokenSpeed": {
+    "colors": {
+      "slow": "error",
+      "medium": "warning",
+      "fast": "success",
+      "blazing": "accent"
+    }
+  }
+}
+```
+
+Note: the interactive `/tps` color picker only accepts hex values — to use theme color names, set them directly in `settings.json`. An unrecognized value (neither hex nor a theme color name) is reported as a warning at session start and falls back to the default color.
+
 ### Display Color Customization
 
 When using a display mode different than `tps`, the suffix parts (count, elapsed time, and TTFT) can be colorized independently via the `/tps` interactive menu by selecting **Display colors**. Each part opens a hex color input where you can enter a custom `#RRGGBB` value. By default, these parts remain uncolored (opt-in feature).
@@ -307,7 +326,7 @@ Available values:
 - `"dim"` — use the theme's dim color
 - `"muted"` — use the theme's muted color
 
-With `suffixTheme` set and no `displayColors`, the entire suffix follows the chosen theme color. With both `suffixTheme` and `displayColors` set, colored parts use the specified hex colors while uncolored parts use the chosen theme color.
+With `suffixTheme` set and no `displayColors`, the entire suffix follows the chosen theme color. With both `suffixTheme` and `displayColors` set, colored parts use the specified colors while uncolored parts use the chosen theme color.
 
 Suffix theming is independent from display colors and tier colors — they can be used together for a fully customized status bar.
 

@@ -186,8 +186,8 @@ export abstract class ScalarSettingsItem<T> extends SettingsItem {
         typeof value === "number" ? value : value == null ? NaN : Number(value);
       const valid =
         !isNaN(num) &&
-        (!this.options.min || num >= this.options.min) &&
-        (!this.options.max || num <= this.options.max);
+        (this.options.min === undefined || num >= this.options.min) &&
+        (this.options.max === undefined || num <= this.options.max);
       if (valid) return { valid: true, corrected: num };
       return {
         valid: false,

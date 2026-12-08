@@ -16,6 +16,18 @@ class NumericItem extends ScalarSettingsItem<number> {
   }
 }
 
+class ZeroMinItem extends ScalarSettingsItem<number> {
+  constructor() {
+    super({
+      id: "updateInterval",
+      label: "Update interval",
+      description: "test",
+      default: 0,
+      min: 0,
+    });
+  }
+}
+
 describe("ScalarSettingsItem numeric setConfig", () => {
   const item = new NumericItem();
 
@@ -44,5 +56,12 @@ describe("ScalarSettingsItem numeric setConfig", () => {
       valid: true,
       config: { slidingWindow: 30000 },
     });
+  });
+
+  it("validate() enforces a min of 0 (truthy-check regression)", () => {
+    const zeroMin = new ZeroMinItem();
+    expect(zeroMin.validate(0)).toEqual({ valid: true, corrected: 0 });
+    expect(zeroMin.validate(-5).valid).toBe(false);
+    expect(zeroMin.validate("abc").valid).toBe(false);
   });
 });
